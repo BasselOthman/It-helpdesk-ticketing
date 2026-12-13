@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+venv/
+env/
+ENV/
+*.log
+*.log.*
+backend/server.log*
+it_desk_launch.log
+
+# Environment Variables & Secrets
+.env
+backend/.env
+*.env
+*.env.local
+.secret_key
+*.secret_key
+
+# Local Databases
+*.db
+*.db-shm
+*.db-wal
+
+# Node & Frontend
+node_modules/
+desktop/node_modules/
+department-reporter/node_modules/
+desktop/dist/
+department-reporter/dist/
+desktop/dist-electron/
+desktop/release/
+*.exe
+server_config.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Backups and Uploads generated at runtime
+backups/
+backend/uploads/
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

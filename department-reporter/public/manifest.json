@@ -1,0 +1,20 @@
+{
+  "short_name": "IT Reporter",
+  "name": "IT Help Desk",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0B111F",
+  "theme_color": "#0B111F",
+  "display": "standalone"
+}

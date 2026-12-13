@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #0F172A;
+    background-color: #F1F5F9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [dir="rtl"] {
+    font-family: 'Segoe UI', -apple-system, 'Cairo', 'Tahoma', 'Arial', sans-serif;
+    letter-spacing: normal;
+  }
+
+  [dir="rtl"] input,
+  [dir="rtl"] textarea,
+  [dir="rtl"] select,
+  [dir="rtl"] button {
+    font-family: 'Segoe UI', -apple-system, 'Cairo', 'Tahoma', 'Arial', sans-serif;
+  }
+}
+
+/* Crisp desktop scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Subtle continuous pulse for active session indicator */
+@keyframes sessionPulse {
+  0%, 100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 5px 2px rgba(16, 185, 129, 0.25);
+    opacity: 1;
+  }
+}
+
+.session-indicator-active {
+  animation: sessionPulse 2.2s ease-in-out infinite;
+}
+
+/* RTL number and code protection */
+[dir="rtl"] .ltr-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
