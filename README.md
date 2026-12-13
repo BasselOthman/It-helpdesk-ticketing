@@ -1,130 +1,145 @@
-# IT Support & Ticketing Platform (v2.6.0)
+<div align="center">
 
-A commercial-grade, multi-application technical support and enterprise ticketing desktop platform designed for high-reliability internal company operations.
+# 🛠️ Enterprise IT Support & Ticketing Platform
 
-The platform consists of **two desktop applications**, an **always-on notification agent**, and a **modular FastAPI backend** backed by PostgreSQL 18:
+**A full-stack, LAN-ready IT Helpdesk & Ticketing System Template**  
+*Built for high-reliability internal IT operations with real-time WebSockets, bilingual EN/AR employee reporting, an always-on Windows tray agent, and automated encrypted backups.*
 
-1. **Application 1: IT Desk (`IT_Desk.exe`)**  
-   Used exclusively by IT department staff to manage tickets, assign technicians, run live work session timers, communicate via real-time ticket chat, manage backups, and export/import 10-column Excel records.
-2. **Application 2: Department Problem Reporter (`Department_Reporter.exe`)**  
-   Installed across all company departments (Engineering, Finance, HR, Sales, Production, Warehouse, etc.) enabling employees to report technical issues in under 1 minute with bilingual Arabic/English interfaces.
-3. **Background Service: Always-On IT Notification Agent (`IT_Desk_NotificationAgent.exe`)**  
-   A standalone Windows background tray agent running in each IT specialist's Windows session. Maintains persistent WebSocket connectivity, starts automatically at login, retrieves missed alerts on reconnect, plays sound chimes, and presents a topmost visual alert window with per-workstation independent acknowledgment tracking.
-4. **Central Backend & Database (`backend/`)**  
-   Modular FastAPI REST & WebSocket service powered by SQLAlchemy ORM and PostgreSQL 18 (with automatic SQLite fallback). Features Argon2id password hashing, JWT sessions, Windows DPAPI hardware encryption, transactional outbox email delivery, and automated 5:00 PM encrypted backups.
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/Frontend-React_18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Electron](https://img.shields.io/badge/Desktop-Electron-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![.NET](https://img.shields.io/badge/Agent-.NET_4.8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
+
+[Architecture](#-system-architecture) • [Components](#-platform-components) • [Quick Start](#-quick-start) • [Customize Template](#-customize-this-template) • [Documentation](#-documentation)
+
+</div>
+
+---
+
+## ✨ Highlights
+
+- **⚡ Real-Time Everything**: Live ticket updates, technician presence, and bidirectional ticket chat over authenticated WebSockets (`/ws`).
+- **🌐 Bilingual Employee Portal**: Full **English & Arabic (`RTL`)** support with 1-minute issue submission and client-side idempotency protection.
+- **🔔 Always-On Windows Tray Agent**: Runs independently of the main desktop app, catches up on missed alerts after reconnect, plays audio chimes, and tracks per-workstation acknowledgments.
+- **🔒 Enterprise Security**: Argon2id password hashing, JWT sessions, Windows DPAPI session caching, Role-Based Access Control (RBAC), and optional hardware MAC workstation authorization.
+- **📊 10-Column Excel Hub**: 1-click import and export tailored for IT operations reporting.
+- **💾 Automated Safety**: Daily 5:00 PM & periodic AES-256 encrypted database backups with retention management.
+- **📧 Transactional Email Outbox**: Reliable SMTP delivery with retry queue and management resolution summaries.
 
 ---
 
 ## 🏛️ System Architecture
 
-```
-   [ Department Reporter EXE ]
-   (Installed across company)
-               |
-               | HTTP REST API + WebSockets (/ws)
-               v
-   +-------------------------------------------------------------+
-   |             Central FastAPI Backend & Database              |
-   |           (PostgreSQL 18 Engine + Modular Routers)          |
-   |                                                             |
-   |  - Authentication: Argon2id + JWT + DPAPI Session Cache     |
-   |  - Tickets: Collision-Proof References (IT-DEPT-YYYYMMDD-*) |
-   |  - Real-Time Hub: Authenticated WebSocket Broadcasting      |
-   |  - Durable Notifications: Per-Workstation Acknowledgment    |
-   |  - Transactional Outbox: Dedicated Management Resolution    |
-   |    Emails (exclusively to manager@example.com)     |
-   |  - Automated Safety: Daily 5:00 PM AES-256 Encrypted Backups|
-   +-------------------------------------------------------------+
-               |                               |
-       WebSocket Live Sync                     | WebSocket Live Broadcast
-               |                               v
-   [ IT Desk Desktop EXE ]        [ Always-On IT Notification Agent ]
-   - Task Details & Timers        - Runs in user session & system tray
-   - 10-Column Excel 1:1 Hub      - Always active (even if IT Desk is CLOSED)
-   - Real-Time Chat & Attachments - Native Windows Alerts + Audio Chimes
-   - Hardware Authorization Map   - Persistent Topmost Alert Dialog
-   - Settings & Backup Manager    - Workstation-Specific Acknowledgment
-                                  - Startup & Reconnect Catch-Up Engine
+```mermaid
+flowchart LR
+    subgraph Clients["Employee & IT Workstations"]
+        DR["Department Reporter<br/>(Bilingual EN/AR Web/Desktop)"]
+        ITD["IT Desk App<br/>(Electron + React)"]
+        NA["Notification Agent<br/>(Windows System Tray)"]
+    end
+
+    subgraph Core["Central FastAPI Server"]
+        API["FastAPI REST + WebSocket Hub<br/>(JWT + Argon2id + RBAC)"]
+        OUT["Transactional Email Outbox<br/>(SMTP Worker)"]
+        BKP["Backup Engine<br/>(AES-256 Daily 5 PM)"]
+    end
+
+    DB[("PostgreSQL 18<br/>(SQLite Fallback)")]
+
+    DR -->|"HTTP REST + /ws"| API
+    ITD <-->|"HTTP REST + /ws"| API
+    NA <-->|"Persistent /ws + Catch-Up"| API
+    API <--> DB
+    API --> OUT
+    API --> BKP
 ```
 
 ---
 
-## 🚀 Applications & Components
+## 🧩 Platform Components
 
-### 1. `IT_Desk.exe` (IT Department Operations Portal)
-- **Target Users**: IT department specialists and administrators.
-- **Key Capabilities**:
-  - **Live Task Board**: Immediate visibility into pending, active, on-hold, and completed tasks.
-  - **Work Session Timers**: 1-click Start, Pause, Resume, and Complete actions tracking precise elapsed and working duration down to the second.
-  - **Intelligent References**: Unique format `IT-<DEPT>-YYYYMMDD-HHMM-<DEVICE_ID>` with automatic collision avoidance (`-2`, `-3`).
-  - **Real-Time Ticket Chat**: Full communication between IT and reporting employees with read receipts and attachment downloads.
-  - **Enterprise 10-Column Excel Sync**: 1-click import and export matching company standard columns.
-  - **Settings & Administration**: Modular management tabs for server connection, user accounts (RBAC), SMTP configuration, hardware authorization, and database recovery.
-
-### 2. `Department_Reporter.exe` (Company-Wide Reporting Client)
-- **Target Users**: Employees across all 17 official company departments.
-- **Key Capabilities**:
-  - **Bilingual Interface**: Full Arabic (`dir="rtl"`) and English language support with instant toggle.
-  - **Fast Submission**: 1-minute ticket creation with smart department and device type selectors.
-  - **My Tickets Dashboard**: Real-time status tracking and interactive chat with IT technicians.
-  - **Idempotency Protection**: Client-side idempotency keys prevent accidental duplicate ticket creation.
-  - **Zero External Dependencies**: Self-contained Windows executable requiring no Python or Node.js on employee PCs.
-
-### 3. `IT_Desk_NotificationAgent.exe` (Always-On Windows Notification Agent)
-- **Target Users**: Installed on all IT specialist workstations.
-- **Key Capabilities**:
-  - **Independent Lifecycle**: Operates continuously in the Windows System Tray, surviving IT Desk application restarts.
-  - **Multi-Tier Alerts**: Audible sound chime, Windows toast, and topmost styled alert dialog.
-  - **Per-Workstation Durable Acknowledgment**: Acknowledging an alert on Workstation 1 marks it acknowledged for Workstation 1 while remaining active on Workstations 2, 3, and 4.
-  - **Offline Catch-Up**: Automatically polls `GET /api/notifications/pending?workstation_id=...` on reconnect to fetch alerts missed while offline.
+| Component | Target Users | Stack | Key Capabilities |
+| :--- | :--- | :--- | :--- |
+| **IT Desk** (`desktop/`) | IT Technicians & Admins | React, TypeScript, Electron, Vite | Live task board, work-session timers, ticket chat, 10-column Excel sync, RBAC & device management, backup manager |
+| **Department Reporter** (`department-reporter/`) | All Company Employees | React, TypeScript, Vite | Bilingual EN/AR (`RTL`) UI, <1-min ticket creation, department/device selectors, live ticket tracking & chat |
+| **Notification Agent** (`ITDeskNotificationAgent.cs`) | IT Workstations | C# (.NET Framework 4.8) | Runs in Windows System Tray, survives app restarts, sound chimes, topmost alert dialog, offline catch-up |
+| **Central Backend** (`backend/`) | Central Server | FastAPI, SQLAlchemy, PostgreSQL / SQLite | Collision-proof ticket IDs (`IT-DEPT-YYYYMMDD-HHMM-*`), WebSocket hub, encrypted backups, outbox emailer |
 
 ---
 
-## 📦 Quick Start & Installation
+## 🚀 Quick Start
 
-### IT Workstation Setup
-Run the automated installer from the repository root:
-```cmd
-install_it_desk.bat
-```
-This script:
-1. Compiles `IT_Desk.exe` and `IT_Desk_NotificationAgent.exe` using .NET Framework 4.8 `csc.exe`.
-2. Registers the notification agent in Windows Startup (`HKCU\Run` and Task Scheduler).
-3. Creates a desktop shortcut for **IT Desk**.
-4. Launches the Notification Agent into the System Tray immediately.
-
-To repair or restart the notification agent at any time:
-```cmd
-repair_notification_agent.bat
-```
-
-### Department Workstation Setup
-Run the department installer on employee PCs:
-```cmd
-install_department_reporter.bat
-```
-This script:
-1. Compiles `Department_Reporter.exe`.
-2. Discovers or prompts for the central IT server IP address.
-3. Creates a **Report IT Problem** shortcut on the desktop.
-
----
-
-## 🛠️ Testing & Quality Verification
-
-Run the comprehensive test suites from the project root:
+### 1. Backend Setup (Python 3.10+)
 
 ```powershell
-# 1. PostgreSQL Database & Workflow Integration Suite (17 Comprehensive Tests)
-.\backend\venv\Scripts\python.exe backend/test_postgresql_integration.py
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-# 2. Production Security Hardening & RBAC Tests
+# Configure environment
+copy .env.example .env
+# Edit .env with your DATABASE_URL, SECRET_KEY, and SMTP settings
+
+# Start the API server
+python run_server.py
+```
+
+> **Note:** Out of the box, the backend runs on `http://127.0.0.1:8000` and automatically falls back to SQLite if PostgreSQL is not configured—great for local testing!
+
+### 2. IT Desk Frontend (`desktop/`)
+
+```powershell
+cd desktop
+npm install
+npm run dev
+```
+
+### 3. Department Reporter Frontend (`department-reporter/`)
+
+```powershell
+cd department-reporter
+npm install
+npm run dev
+```
+
+### 4. Windows Launchers & Production Deployment
+
+- Use `server_setup_package/` scripts to initialize PostgreSQL, configure Windows Firewall rules, and register a 24/7 auto-start service.
+- Use `install_it_desk.bat` and `install_department_reporter.bat` to compile the C# `.cs` launchers/agent with `.NET Framework 4.8` (`csc.exe`) and create desktop shortcuts.
+
+---
+
+## 🎨 Customize This Template
+
+Before deploying to your organization, review these key customization points:
+
+1. **Branding & Themes**: Update `desktop/src/brand/brandSystem.ts` and `department-reporter/src/brand/brandSystem.ts` with your company name, colors, and logos (`public/`).
+2. **Departments**: Edit `OFFICIAL_DEPARTMENTS` in `backend/app/core/constants.py` to match your organization's departments.
+3. **Default Admin Account**: Change the default bootstrap credentials in `backend/app/core/lifecycle.py` (or immediately after first login).
+4. **Server Address**: Copy `server_config.example.json` to `server_config.json` (and in `desktop/public/` & `department-reporter/public/`) with your LAN server IP/hostname.
+5. **Email & Backups**: Configure SMTP credentials and backup encryption keys in `backend/.env` (see `backend/.env.example`).
+
+---
+
+## 🧪 Testing
+
+Run the backend test suites from the repository root:
+
+```powershell
+# PostgreSQL & workflow integration tests
+.\backend\venv\Scripts\python.exe -m pytest backend/test_postgresql_integration.py
+
+# Security hardening & RBAC tests
 .\backend\venv\Scripts\python.exe -m pytest backend/test_production_security_hardening.py
 
-# 3. Real-Time Chat & Transactional Outbox Email Tests
+# Real-time chat & email outbox tests
 .\backend\venv\Scripts\python.exe -m pytest backend/test_chat_and_email_system.py
 
-# 4. Complete End-to-End System Verification
+# End-to-end system verification
 .\backend\venv\Scripts\python.exe -m pytest backend/test_complete_system_verification.py
 ```
 
@@ -132,56 +147,46 @@ Run the comprehensive test suites from the project root:
 
 ## 📁 Project Structure
 
-```
-d:\Gitdata\
-├── IT_Desk.exe                       # Compiled IT Desk Windows Executable
-├── Department_Reporter.exe           # Compiled Department Reporter Executable
-├── IT_Desk_NotificationAgent.exe     # Compiled Always-On Notification Agent
-├── Launcher.cs                       # C# launcher & IPC server for IT Desk
-├── DepartmentReporterLauncher.cs     # C# launcher for Department Reporter
-├── ITDeskNotificationAgent.cs        # C# Notification Agent & topmost alert window
-├── install_it_desk.bat               # IT workstation 1-click installer
-├── install_department_reporter.bat   # Department employee 1-click installer
-├── repair_notification_agent.bat     # Notification agent repair utility
-├── start_it_desk.bat                 # Multi-option developer batch launcher
-├── backend/                          # FastAPI REST & WebSocket Backend
+```text
+it-support-ticketing-template/
+├── backend/                        # FastAPI REST & WebSocket server
 │   ├── app/
-│   │   ├── core/                     # Constants, Security, Lifecycle, WebSocket Manager
-│   │   ├── routers/                  # Modular API routers (tasks, reports, chat, auth, etc.)
-│   │   ├── database.py               # PostgreSQL & SQLite SQLAlchemy configuration
-│   │   ├── models.py                 # ORM Database Models
-│   │   ├── schemas.py                # Pydantic v2 Validation Schemas
-│   │   ├── ticket_service.py         # Collision-proof ticket reference generator
-│   │   ├── email_service.py          # Outbox worker & email dispatch engine
-│   │   ├── backup_service.py         # AES-256 encrypted database backup engine
-│   │   └── main.py                   # FastAPI Application Coordinator
-│   ├── run_server.py                 # Backend server runner (Uvicorn)
-│   └── run_server.bat                # Backend startup batch script
-├── desktop/                          # Application 1: IT Desk React SPA
-│   ├── src/
-│   │   ├── components/               # Header, Sidebar, TicketChat, Modals
-│   │   ├── context/                  # AppContext & LanguageContext
-│   │   ├── pages/                    # Views: Home, AllTasks, TaskDetails, Messages
-│   │   │   └── settings/             # Modular settings tabs (Server, Users, Email, etc.)
-│   │   └── services/                 # apiClient.ts, authService.ts
-│   └── dist/                         # Compiled production frontend bundle
-├── department-reporter/              # Application 2: Department Reporter React SPA
-│   ├── src/
-│   │   ├── components/               # Welcome, ReportProblemScreen, MyTicketsScreen
-│   │   ├── context/                  # LanguageContext (bilingual Arabic/English RTL)
-│   │   └── services/                 # apiClient.ts
-│   └── dist/                         # Compiled production frontend bundle
-├── server_setup_package/             # Server installation & 24/7 service scripts
-└── backups/                          # Encrypted database backups and Excel manifests
+│   │   ├── core/                   # Constants, security, lifecycle, WebSocket manager
+│   │   ├── routers/                # Modular API routers (tasks, reports, chat, auth, etc.)
+│   │   ├── database.py             # PostgreSQL & SQLite SQLAlchemy setup
+│   │   ├── models.py               # ORM models
+│   │   ├── schemas.py              # Pydantic v2 schemas
+│   │   ├── ticket_service.py       # Collision-proof ticket reference generator
+│   │   ├── email_service.py        # Transactional outbox & SMTP worker
+│   │   └── backup_service.py       # AES-256 encrypted backup engine
+│   └── run_server.py               # Uvicorn entry point
+├── desktop/                        # IT Desk App (Electron + React + TypeScript)
+├── department-reporter/            # Employee Problem Reporter (React + TypeScript + EN/AR)
+├── server_setup_package/           # PostgreSQL init & Windows Server auto-start scripts
+├── scripts/                        # Release publisher & favicon generator
+├── docs/                           # Update system guides & architecture notes
+├── Launcher.cs                     # C# launcher & IPC host for IT Desk
+├── DepartmentReporterLauncher.cs   # C# launcher for Department Reporter
+├── ITDeskNotificationAgent.cs      # C# always-on Windows tray notification agent
+├── AppUpdater.cs                   # C# atomic self-updater
+└── server_config.example.json      # Example client server configuration
 ```
 
 ---
 
-## 📚 Technical Documentation Index
+## 📚 Documentation
 
-For in-depth technical documentation, refer to:
-- [ARCHITECTURE.md](file:///d:/Gitdata/ARCHITECTURE.md) — Comprehensive system architecture, IPC, and communication flows.
-- [DATABASE.md](file:///d:/Gitdata/DATABASE.md) — PostgreSQL database schema, tables, relationships, and backup procedures.
-- [DEPLOYMENT.md](file:///d:/Gitdata/DEPLOYMENT.md) — Production Windows Server deployment, firewall, and service setup.
-- [CONTRIBUTING.md](file:///d:/Gitdata/CONTRIBUTING.md) — Development setup, coding guidelines, testing, and Git workflow.
-- [ENVIRONMENT.md](file:///d:/Gitdata/ENVIRONMENT.md) — Environment variables reference guide (server and client).
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System architecture, IPC, and real-time communication flows
+- [DATABASE.md](DATABASE.md) — PostgreSQL schema, tables, relationships, and backup procedures
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Production Windows Server deployment, firewall, and service setup
+- [ENVIRONMENT.md](ENVIRONMENT.md) — Server and client environment variables reference
+- [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) — Database and workstation migration guide
+- [POSTGRESQL_MIGRATION_GUIDE.md](POSTGRESQL_MIGRATION_GUIDE.md) — SQLite to PostgreSQL migration steps
+- [PRODUCTION_SYSTEM_GUIDE.md](PRODUCTION_SYSTEM_GUIDE.md) — Operations and maintenance guide
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Development setup, coding guidelines, and Git workflow
+
+---
+
+## 📄 License
+
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
